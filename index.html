@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>人生チャート｜山と谷を、一枚に。無料の人生振り返り・ライフラインチャート</title>
+<meta name="description" content="年代ごとの出来事と上下を置くだけで、人生曲線を一枚に描く無料ツール。就活の自己PRのためではなく、正解も点数もない振り返りです。転機・山と谷・繰り返すパターンの読み解きまで無料、登録不要、回答は端末の外に出ません。">
+<style>
+:root{
+  --paper:#f7f2e7; --paper2:#fffdf7; --ink:#21251f; --muted:#575d52;
+  --line:#ddd3bd; --accent:#b34a24; --accent-ink:#96401f; --teal:#205c55;
+  --soft:#efe7d5; --card:#fffdf7;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",YuGothic,"Noto Sans JP",sans-serif;
+  font-size:16px;line-height:1.8;-webkit-text-size-adjust:100%}
+.serif{font-family:"Hiragino Mincho ProN","Yu Mincho",YuMincho,"Noto Serif JP",serif}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+.header-in{display:flex;justify-content:space-between;align-items:center;padding-top:14px;padding-bottom:14px;gap:12px}
+.logo{font-weight:700;letter-spacing:.14em;font-size:14px}
+.logo span{color:var(--accent)}
+.header-note{font-size:12px;color:var(--muted);letter-spacing:.06em}
+h1{font-size:34px;line-height:1.32;letter-spacing:-.01em;margin:0 0 16px;font-weight:600}
+h2{font-size:23px;line-height:1.45;margin:0 0 12px;font-weight:600}
+h3{font-size:17px;margin:0 0 8px}
+p{margin:0 0 14px}
+.small{font-size:13px;color:var(--muted);line-height:1.75}
+.eyebrow{font-size:12px;letter-spacing:.18em;color:var(--accent-ink);font-weight:700;margin:0 0 14px}
+.hero{padding:44px 0 8px}
+.hero p.lead{font-size:17px;line-height:1.9}
+.facts{display:flex;flex-wrap:wrap;gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:26px 0}
+.facts div{flex:1 1 30%;padding:12px 10px 12px 0;min-width:100px}
+.facts b{display:block;font-size:15px;line-height:1.4}
+.facts span{font-size:12px;color:var(--muted)}
+button{font:inherit;cursor:pointer}
+.cta{display:block;width:100%;min-height:58px;border:0;border-radius:10px;background:var(--accent);
+  color:#fff;font-size:17px;font-weight:700;letter-spacing:.04em;padding:14px 18px}
+.cta:hover{background:var(--accent-ink)}
+.cta:disabled{background:#b9ad93;cursor:not-allowed}
+.ghost{display:block;width:100%;min-height:50px;border:1px solid #b9ad93;background:transparent;
+  border-radius:10px;color:var(--ink);font-weight:600;padding:11px 16px;margin-top:10px}
+.textbtn{background:none;border:0;color:var(--accent-ink);text-decoration:underline;padding:10px 4px;font-size:14px;min-height:44px}
+.chart-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 14px 10px;margin:28px 0 8px}
+.chart-card figcaption{font-size:12px;color:var(--muted);padding:6px 6px 8px}
+svg.chart{width:100%;height:auto;display:block}
+section{padding:34px 0}
+.rule{border-top:1px solid var(--line)}
+.steps{counter-reset:s;padding:0;margin:0;list-style:none}
+.steps li{counter-increment:s;padding:14px 0 14px 52px;position:relative;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:14px;width:34px;height:34px;border:1px solid var(--accent);
+  color:var(--accent-ink);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.steps b{display:block}
+.steps span{color:var(--muted);font-size:14px}
+.note-box{background:var(--soft);border-radius:12px;padding:18px;margin:18px 0}
+.note-box p:last-child{margin-bottom:0}
+footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--muted);font-size:13px}
+footer a{color:var(--teal)}
+/* builder */
+.hidden{display:none!important}
+.progress{height:4px;background:var(--line);border-radius:2px;margin:18px 0 8px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.progress-label{font-size:12px;color:var(--muted);letter-spacing:.08em}
+.era-cues{color:var(--muted);font-size:14px;background:var(--soft);border-radius:10px;padding:12px 16px;margin:14px 0}
+.point{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+.point-head{display:flex;justify-content:space-between;align-items:baseline}
+.point-head b{font-size:14px;letter-spacing:.08em}
+label.f{display:block;font-size:13px;font-weight:700;margin:16px 0 6px}
+label.f span{font-weight:400;color:var(--muted)}
+input[type=text],input[type=number]{width:100%;min-height:50px;border:1px solid #c4b896;border-radius:9px;
+  background:#fff;padding:10px 12px;font:inherit;color:var(--ink)}
+input:focus{outline:2px solid var(--teal);outline-offset:1px}
+.slider-row{display:flex;align-items:center;gap:12px}
+input[type=range]{flex:1;height:44px;accent-color:var(--accent);margin:0}
+.slider-val{min-width:64px;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.scale-ends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:-4px}
+.height-word{font-size:14px;color:var(--teal);font-weight:700;min-height:1.6em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{border:1px solid #c4b896;background:#fff;border-radius:999px;padding:8px 14px;font-size:13.5px;min-height:44px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+.nav-row{display:flex;gap:10px;margin:22px 0 6px}
+.nav-row .cta{flex:1}
+.back{flex:0 0 96px;min-height:58px;border:1px solid #b9ad93;background:transparent;border-radius:10px;font-weight:600}
+.crisis{background:#eef2ee;border:1px solid #b9cdc2;border-radius:12px;padding:18px;margin:18px 0;font-size:14.5px}
+.crisis b{color:var(--teal)}
+.crisis a{color:var(--teal);font-weight:700}
+/* result */
+.shape-title{font-size:28px;line-height:1.45;margin:6px 0 10px}
+.findings{padding:0;list-style:none;margin:18px 0}
+.findings li{padding:14px 0;border-bottom:1px solid var(--line)}
+.findings b{color:var(--accent-ink)}
+.legend{font-size:13.5px;color:var(--muted);padding:8px 6px 12px;line-height:1.9;display:grid;grid-template-columns:1fr;gap:2px}
+.legend b{color:var(--ink);display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--soft);
+  align-items:center;justify-content:center;font-size:11px;margin-right:4px;vertical-align:-4px}
+.reading{padding:20px 0;border-bottom:1px solid var(--line)}
+.reading h3{font-size:18px}
+.reading .kicker{font-size:11.5px;letter-spacing:.16em;color:var(--accent-ink);font-weight:700;margin:0 0 4px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);letter-spacing:.06em}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.offer{background:var(--ink);color:#f3eee1;border-radius:16px;padding:26px 22px;margin:30px 0}
+.offer .eyebrow{color:#e0a37e}
+.offer h2{color:#fff;font-size:21.5px;line-height:1.6}
+.offer p{color:#d9d3c2}
+.offer ul{margin:0 0 16px;padding-left:20px;color:#e7e1d0}
+.offer li{margin:4px 0}
+.price-row{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-top:1px solid #454a42;padding-top:16px;margin-top:6px}
+.price{font-size:30px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.price-sub{font-size:13px;color:#b9b29e}
+.offer .cta{background:#e8e0ca;color:var(--ink);margin-top:16px}
+.share-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:24px 0}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:14.5px}
+.check input{width:22px;height:22px;flex:0 0 22px;accent-color:var(--teal);margin-top:3px}
+canvas#shareCanvas{width:100%;max-width:340px;height:auto;display:block;margin:14px auto;border:1px solid var(--line);border-radius:8px}
+@media(min-width:640px){h1{font-size:40px}.hero{padding-top:64px}}
+@media print{
+  header,.no-print,.offer,.share-box,footer .no-print{display:none!important}
+  body{background:#fff} .wrap{max-width:none}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap header-in">
+  <div class="logo">人生<span>チャート</span></div>
+  <div class="header-note">登録なし・回答は端末の中だけ</div>
+</div></header>
+
+<main class="wrap">
+
+<!-- ===== 入口 ===== -->
+<div id="home">
+  <div class="hero">
+    <p class="eyebrow">人生振り返り ／ ライフラインチャート</p>
+    <h1 class="serif">山と谷を、一枚に。<br>誰のためでもない、<br>あなたの線を。</h1>
+    <p class="lead">年代ごとに、出来事と「その時期の高さ」を置いていくだけで、ここまでの人生が一本の曲線になります。就活の自己PRを作るためではありません。正解も、点数も、他人との比較もありません。めちゃくちゃだった時期も、そのまま置いて大丈夫な道具です。</p>
+    <div class="facts">
+      <div><b>5〜8分</b><span>年代ごとに1〜3点</span></div>
+      <div><b>結果は全部無料</b><span>読み解きまで含む</span></div>
+      <div><b>送信なし</b><span>内容は外に出ません</span></div>
+    </div>
+    <button class="cta" id="startBtn">自分の線を描く（無料）</button>
+    <button class="ghost" id="demoBtn">まず架空の作例で、結果を見る</button>
+    <div id="resumeBox" class="note-box hidden">
+      <p><b>描きかけの線が、この端末に残っています。</b></p>
+      <button class="textbtn" id="resumeBtn">続きから描く</button>
+      <button class="textbtn" id="wipeBtn">消して最初から</button>
+    </div>
+    <p class="small" style="margin-top:16px">有料のものが1つだけあります。結果を隠して売るものではなく、「描いた線から、次の10年をどう設計するか」という別の問いのワークブックです。無料の結果は、それがなくても最後まで読めます。</p>
+  </div>
+
+  <figure class="chart-card">
+    <div id="heroChart"></div>
+    <figcaption>作例（架空の38歳）。高い時期も、沈んでいた時期も、同じ一本の線の上に並びます。</figcaption>
+  </figure>
+
+  <section>
+    <h2 class="serif">やることは、3つだけです</h2>
+    <ol class="steps">
+      <li><b>年代ごとに、点を置く</b><span>子ども時代、10代、20代……。思い出す手がかりを時期ごとに出します。思い出せない時期は、飛ばして構いません。</span></li>
+      <li><b>高さを、自分のものさしで決める</b><span>＋5から−5まで。世間の基準はありません。「あの頃の自分にとって」どうだったかだけです。</span></li>
+      <li><b>線と、その読み解きを受け取る</b><span>いちばん大きく動いた転機、山と谷に繰り返しあった条件、谷から戻るまでの長さ。全部無料で、その場で出ます。</span></li>
+    </ol>
+    <div class="note-box">
+      <h3>この道具がしないこと</h3>
+      <p>性格の判定、病気の示唆、「あなたはこういう人です」という断定はしません。出てくるのは、あなたが置いた点の並びから機械的に読めることだけです。つらかった時期を「意味があった」と言い換えることも、しません。意味があったかどうかは、こちらが決めることではないからです。</p>
+    </div>
+    <p class="small">ライフラインチャートは、厚生労働省のジョブ・カードやキャリア相談でも使われてきた振り返りの形です。ここでは仕事の満足度に絞らず、暮らし全体を対象にしています。途中でしんどくなったら、いつでも閉じてください。描きかけはこの端末にだけ残り、消すボタンもあります。</p>
+  </section>
+</div>
+
+<!-- ===== 入力 ===== -->
+<div id="builder" class="hidden">
+  <div class="progress" aria-hidden="true"><i id="progBar"></i></div>
+  <p class="progress-label" id="progLabel"></p>
+  <div id="stepBody"></div>
+  <div id="crisisBox"></div>
+</div>
+
+<!-- ===== 結果 ===== -->
+<div id="result" class="hidden"></div>
+
+</main>
+
+<footer><div class="wrap">
+  <p>NEUROBASE（<a href="https://note.com/projectbase" rel="noopener">note.com/projectbase</a>）の自己理解ツールです。発達特性を含む生きづらさを、本人の責任や努力不足ではなく構造として読み解く探究サイトは<a href="https://neurobase-lab.github.io/neurobase/" rel="noopener">こちら</a>です。</p>
+  <p>人生チャートは振り返りの道具で、医療や心理判定の代わりにはなりません。書いた内容はこの端末の中だけで処理され、サーバーへ送信されません（計測は到達・開始・完了などの件数だけで、回答やスコアを含む経路自体がありません）。</p>
+  <p>いまつらい気持ちが強いときは、ひとりで抱えなくて大丈夫です。よりそいホットライン <a href="tel:0120279338">0120-279-338</a>（24時間・無料）、こころの健康相談統一ダイヤル <a href="tel:0570064556">0570-064-556</a>。厚生労働省の相談窓口一覧は<a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/seikatsuhogo/jisatsu/soudan_tel.html" rel="noopener">こちら</a>です。</p>
+</div></footer>
+
+<script>
+"use strict";
+/* ---- 計測プレースホルダ ----
+   受け付けるのは下の固定イベント名だけで、引数は1つ。回答・スコア・自由記述を
+   渡す経路が構造的に存在しない。接続時はここに件数送信だけを足す。 */
+const ALLOWED_EVENTS=["visit","start","complete","offer_view","offer_click","share_download"];
+function track(name){
+  if(!ALLOWED_EVENTS.includes(name)) return;
+  window.__counts=window.__counts||{}; window.__counts[name]=(window.__counts[name]||0)+1;
+  /* TODO(接続時): 件数イベント名だけを送信する。プロパティは付けない。 */
+}
+track("visit");
+
+/* ---- 有料ワークブックの販売URL（差し替えはこの1か所だけ） ----
+   棚はNEUROBASEのnote（note.com/projectbase）で確定（Praxis 2026-12-18）。
+   公開した記事URLを入れると、結果画面のボタンがそのまま販売ページへつながる。
+   空の間は「公開前」と正直に返す。死にリンクにはしない。 */
+const NOTE_ARTICLE_URL="";
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const TAGS=["自分で決めた","自分で決められなかった","没頭できるものがあった","支えてくれる人がいた",
+            "一人で抱えていた","場所や環境が変わった","体や暮らしがきつかった","自由な時間があった"];
+const HEIGHT_WORDS={5:"いちばん高いくらい",4:"かなり高かった",3:"高かった",2:"やや高かった",1:"少し上向き",
+  0:"どちらでもない", "-1":"少し沈んでいた","-2":"やや低かった","-3":"低かった","-4":"かなり低かった","-5":"いちばん低いくらい"};
+
+const ERA_DEFS=[
+ {name:"子ども時代",from:0,to:12,cues:"住んでいた場所、家の空気、学校での立ち位置、夢中だった遊び。細かい年は覚えていなくて大丈夫です。「小学校の終わりごろ」くらいの置き方で十分です。",ph:"例：引っ越しで転校した／祖母の家が居場所だった"},
+ {name:"10代",from:13,to:19,cues:"部活、受験、友人関係、進路の選択、家を出たかどうか。大人の目で評価し直さず、当時の自分にとっての高さで置いてください。",ph:"例：部活に全部注いだ／進路で親ともめた"},
+ {name:"20代",from:20,to:29,cues:"仕事の始まり、住む場所、付き合った人、お金の余裕、やめたこと。周りと比べていた時期があれば、それも点になります。",ph:"例：入社3年目で燃え尽きた／一人暮らしが楽しかった"},
+ {name:"30代",from:30,to:39,cues:"役割の変化、家族の形、仕事の責任、体の変化、続けたことと手放したこと。目印のない年代なので、写真や住まいから思い出すと出てきます。",ph:"例：子育てと仕事で記憶がない／転職して息ができた"},
+ {name:"40代",from:40,to:49,cues:"親のこと、自分の体のこと、仕事での立ち位置、この先を考え始めたきっかけ。静かだった時期も、点として置く価値があります。",ph:"例：親の介護が始まった／ようやく自分の時間が戻った"},
+ {name:"50代",from:50,to:59,cues:"仕事の区切り、暮らしの組み替え、失ったものと残ったもの。",ph:"例：役職を降りて楽になった"},
+ {name:"60代",from:60,to:69,cues:"仕事との距離、住まい、体調、人とのつながりの変化。",ph:"例：退職して畑を始めた"},
+ {name:"70代以降",from:70,to:100,cues:"暮らしのリズム、見送った人、続けていること。",ph:"例：孫が生まれた"},
+];
+
+let state=null; // {age, eras:[{def, points:[{age,h,label,tags[]}]}], idx}
+const LS="life-chart-draft-v1";
+function save(){ try{ if(state) localStorage.setItem(LS,JSON.stringify(state)); }catch(e){} }
+function loadDraft(){ try{ const d=localStorage.getItem(LS); return d?JSON.parse(d):null; }catch(e){ return null; } }
+
+function erasFor(age){
+  return ERA_DEFS.filter(d=>d.from<=age).map(d=>({
+    name:d.name, from:d.from, to:Math.min(d.to,age), cues:d.cues, ph:d.ph,
+    points:[{age:Math.round((d.from+Math.min(d.to,age))/2),h:0,label:"",tags:[],touched:false}]
+  }));
+}
+function allPoints(){
+  const pts=[];
+  state.eras.forEach(e=>e.points.forEach(p=>{ if(p.touched||p.label.trim()||p.tags.length) pts.push({...p,era:e.name}); }));
+  pts.sort((a,b)=>a.age-b.age);
+  // 同じ年齢が重なったら後勝ちで1点に
+  return pts.filter((p,i)=>i===pts.length-1||pts[i+1].age!==p.age);
+}
+
+/* ---- チャート描画（SVG） ---- */
+function smoothPath(pts,x,y){
+  if(pts.length<2) return "";
+  let d=`M ${x(pts[0].age)} ${y(pts[0].h)}`;
+  for(let i=0;i<pts.length-1;i++){
+    const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
+    const c1x=x(p1.age)+(x(p2.age)-x(p0.age))/6, c2x=x(p2.age)-(x(p3.age)-x(p1.age))/6;
+    // 制御点の高さを区間の範囲に収め、点にない山谷を作らない
+    const lo=Math.min(y(p1.h),y(p2.h)), hi=Math.max(y(p1.h),y(p2.h));
+    const clamp=v=>Math.max(lo,Math.min(hi,v));
+    const c1y=clamp(y(p1.h)+(y(p2.h)-y(p0.h))/6), c2y=clamp(y(p2.h)-(y(p3.h)-y(p1.h))/6);
+    d+=` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${x(p2.age)} ${y(p2.h)}`;
+  }
+  return d;
+}
+function chartSVG(pts,maxAge,opts={}){
+  const W=400,H=292,L=34,R=14,T=18,B=34;
+  const x=a=>L+(W-L-R)*(maxAge? a/maxAge:0);
+  const y=h=>T+(H-T-B)*(1-(h+5)/10);
+  let g="";
+  for(const h of [5,0,-5]){
+    g+=`<line x1="${L}" y1="${y(h)}" x2="${W-R}" y2="${y(h)}" stroke="${h===0?'#a99a76':'#e3d9c2'}" stroke-width="${h===0?1.4:1}" ${h===0?'':'stroke-dasharray="3 5"'}/>`;
+    g+=`<text x="${L-8}" y="${y(h)+4}" text-anchor="end" font-size="11" fill="#6b7063">${h>0?"＋"+h:h}</text>`;
+  }
+  const step=maxAge<=25?5:10;
+  for(let a=0;a<=maxAge;a+=step){
+    g+=`<line x1="${x(a)}" y1="${T}" x2="${x(a)}" y2="${H-B}" stroke="#eee5d0"/>`;
+    g+=`<text x="${x(a)}" y="${H-B+22}" text-anchor="middle" font-size="11" fill="#6b7063">${a}歳</text>`;
+  }
+  if(pts.length>1){
+    const d=smoothPath(pts,x,y);
+    g+=`<path d="${d} L ${x(pts[pts.length-1].age)} ${y(0)} L ${x(pts[0].age)} ${y(0)} Z" fill="#b34a24" opacity="0.07"/>`;
+    g+=`<path d="${d}" fill="none" stroke="#b34a24" stroke-width="2.6" stroke-linecap="round"/>`;
+  }
+  pts.forEach((p,i)=>{
+    g+=`<circle cx="${x(p.age)}" cy="${y(p.h)}" r="${opts.numbered?10:5.5}" fill="#fffdf7" stroke="#205c55" stroke-width="2.2"/>`;
+    if(opts.numbered) g+=`<text x="${x(p.age)}" y="${y(p.h)+4}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#205c55">${i+1}</text>`;
+  });
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="人生曲線のチャート">${g}</svg>`;
+}
+
+/* ---- 作例 ---- */
+const DEMO={age:38,pts:[
+ {age:8,h:2,label:"祖母の家が居場所だった",tags:["支えてくれる人がいた","自由な時間があった"],era:"子ども時代"},
+ {age:12,h:-2,label:"転校してなじめなかった",tags:["場所や環境が変わった","一人で抱えていた"],era:"子ども時代"},
+ {age:16,h:4,label:"吹奏楽に全部注いだ",tags:["没頭できるものがあった","支えてくれる人がいた"],era:"10代"},
+ {age:19,h:-1,label:"受験で燃え尽きた",tags:["一人で抱えていた"],era:"10代"},
+ {age:23,h:3,label:"一人暮らしと仕事の始まり",tags:["自分で決めた","自由な時間があった"],era:"20代"},
+ {age:27,h:-4,label:"残業続きで体を壊しかけた",tags:["自分で決められなかった","体や暮らしがきつかった","一人で抱えていた"],era:"20代"},
+ {age:30,h:1,label:"辞めて、しばらく何もしない時間",tags:["自分で決めた","自由な時間があった"],era:"30代"},
+ {age:34,h:4,label:"小さな会社で任される仕事",tags:["自分で決めた","没頭できるものがあった"],era:"30代"},
+ {age:38,h:2,label:"いま。次を考えている",tags:["自分で決めた"],era:"30代"},
+]};
+$("#heroChart").innerHTML=chartSVG(DEMO.pts,DEMO.age);
+
+/* ---- 画面遷移 ---- */
+function show(id){
+  ["home","builder","result"].forEach(s=>$("#"+s).classList.toggle("hidden",s!==id));
+  window.scrollTo({top:0});
+}
+function startFresh(){
+  state={age:null,eras:[],idx:-1}; track("start"); show("builder"); renderStep();
+}
+$("#startBtn").onclick=startFresh;
+$("#demoBtn").onclick=()=>{ track("start"); renderResult(DEMO.pts,DEMO.age,true); };
+const draft=loadDraft();
+if(draft&&draft.age){ $("#resumeBox").classList.remove("hidden"); }
+$("#resumeBtn").onclick=()=>{ state=loadDraft(); track("start"); show("builder"); renderStep(); };
+$("#wipeBtn").onclick=()=>{ localStorage.removeItem(LS); $("#resumeBox").classList.add("hidden"); };
+
+/* ---- 入力ステップ ---- */
+function renderStep(){
+  const total=state.eras.length+1;
+  const cur=state.idx+1;
+  $("#progBar").style.width=(state.idx<0?4:Math.round((cur)/total*100))+"%";
+  $("#progLabel").textContent=state.idx<0?"はじめに":`${cur} / ${total}　・　${state.eras[state.idx].name}`;
+  $("#crisisBox").innerHTML="";
+  if(state.idx<0) return renderAgeStep();
+  renderEraStep(state.eras[state.idx]);
+  save();
+}
+function renderAgeStep(){
+  $("#stepBody").innerHTML=`
+    <h2 class="serif" style="margin-top:18px">いま、何歳ですか</h2>
+    <p>年代の枠を作るためだけに使います。誕生日や名前は聞きません。</p>
+    <label class="f" for="ageIn">年齢</label>
+    <div class="slider-row">
+      <input type="range" id="ageIn" min="15" max="90" value="${state.age||35}" aria-label="年齢">
+      <span class="slider-val" id="ageVal">${state.age||35}歳</span>
+    </div>
+    <div class="note-box"><p>これから年代ごとに点を置きます。思い出せない時期、触れたくない時期は、そのまま飛ばしてください。飛ばしたことも含めて、あなたの線です。</p></div>
+    <div class="nav-row"><button class="cta" id="ageNext">年代の枠を作って、始める</button></div>`;
+  const r=$("#ageIn");
+  r.oninput=()=>$("#ageVal").textContent=r.value+"歳";
+  $("#ageNext").onclick=()=>{
+    const age=+r.value;
+    if(state.age!==age||!state.eras.length){ state.age=age; state.eras=erasFor(age); }
+    state.idx=0; renderStep();
+  };
+}
+function renderEraStep(era){
+  const last=state.idx===state.eras.length-1;
+  $("#stepBody").innerHTML=`
+    <h2 class="serif" style="margin-top:18px">${era.name}<span style="font-size:15px;color:var(--muted)">　${era.from}〜${era.to}歳</span></h2>
+    <div class="era-cues">${era.cues}</div>
+    <div id="points"></div>
+    ${era.points.length<3?`<button class="ghost" id="addPoint">＋ この時期の出来事を、もう1点足す</button>`:""}
+    <div class="nav-row">
+      <button class="back" id="backBtn">戻る</button>
+      <button class="cta" id="nextBtn">${last?"線を描いて、結果を見る":"次の年代へ"}</button>
+    </div>
+    <button class="textbtn" id="skipBtn">この時期は置かずに進む</button>`;
+  const box=$("#points");
+  era.points.forEach((p,i)=>box.appendChild(pointCard(era,p,i)));
+  const add=$("#addPoint");
+  if(add) add.onclick=()=>{
+    era.points.push({age:Math.min(era.to,era.points[era.points.length-1].age+3),h:0,label:"",tags:[],touched:false});
+    renderEraStep(era); save();
+  };
+  $("#backBtn").onclick=()=>{ state.idx--; renderStep(); };
+  $("#skipBtn").onclick=()=>{
+    era.points=[{age:Math.round((era.from+era.to)/2),h:0,label:"",tags:[],touched:false}];
+    advance();
+  };
+  $("#nextBtn").onclick=advance;
+  function advance(){
+    save();
+    if(state.idx<state.eras.length-1){ state.idx++; renderStep(); return; }
+    const pts=allPoints();
+    if(pts.length<4){
+      $("#crisisBox").innerHTML=`<div class="note-box"><p><b>点が${pts.length}つだと、線として読めるところが少なくなります。</b>戻って1〜2点足すか、このまま見ることもできます。無理に思い出す必要はありません。</p>
+      <button class="textbtn" id="forceBtn">このまま結果を見る</button></div>`;
+      $("#forceBtn").onclick=()=>finish(pts);
+      window.scrollTo({top:document.body.scrollHeight});
+      return;
+    }
+    finish(pts);
+  }
+}
+function finish(pts){ track("complete"); renderResult(pts,state.age,false); }
+
+function pointCard(era,p,i){
+  const el=document.createElement("div"); el.className="point";
+  el.innerHTML=`
+    <div class="point-head"><b>${i+1}点目</b>
+      ${era.points.length>1?`<button class="textbtn" data-del>この点を消す</button>`:""}</div>
+    <label class="f">だいたい何歳のころ <span>（正確でなくて大丈夫です）</span></label>
+    <div class="slider-row">
+      <input type="range" data-age min="${era.from}" max="${era.to}" value="${p.age}" aria-label="年齢">
+      <span class="slider-val" data-ageval>${p.age}歳</span>
+    </div>
+    <label class="f">その時期の高さ <span>（あなたのものさしで）</span></label>
+    <div class="slider-row">
+      <input type="range" data-h min="-5" max="5" step="1" value="${p.h}" aria-label="高さ">
+      <span class="slider-val" data-hval>${p.h>0?"＋"+p.h:p.h}</span>
+    </div>
+    <div class="scale-ends"><span>−5 いちばん低い</span><span>0</span><span>＋5 いちばん高い</span></div>
+    <p class="height-word" data-hword>${p.touched?HEIGHT_WORDS[p.h]:""}</p>
+    <label class="f">何があった時期ですか <span>（空欄でも線は描けます。自分だけに分かる言葉で）</span></label>
+    <input type="text" data-label maxlength="60" placeholder="${esc(era.ph)}" value="${esc(p.label)}">
+    <label class="f">その時期にあったもの <span>（当てはまるものだけ。なくても構いません）</span></label>
+    <div class="chips">${TAGS.map(t=>`<button type="button" class="chip" data-tag="${esc(t)}" aria-pressed="${p.tags.includes(t)}">${esc(t)}</button>`).join("")}</div>`;
+  const q=s=>el.querySelector(s);
+  q("[data-age]").oninput=e=>{ p.age=+e.target.value; p.touched=true; q("[data-ageval]").textContent=p.age+"歳"; save(); };
+  q("[data-h]").oninput=e=>{ p.h=+e.target.value; p.touched=true;
+    q("[data-hval]").textContent=p.h>0?"＋"+p.h:p.h; q("[data-hword]").textContent=HEIGHT_WORDS[p.h]; save(); };
+  q("[data-label]").oninput=e=>{ p.label=e.target.value; save(); checkCrisis(e.target.value); };
+  el.querySelectorAll("[data-tag]").forEach(c=>c.onclick=()=>{
+    const t=c.dataset.tag, on=c.getAttribute("aria-pressed")!=="true";
+    c.setAttribute("aria-pressed",on); p.touched=true;
+    p.tags=on?[...p.tags,t]:p.tags.filter(x=>x!==t); save();
+  });
+  const del=q("[data-del]");
+  if(del) del.onclick=()=>{ era.points.splice(i,1); renderEraStep(era); save(); };
+  return el;
+}
+/* 危機的な記述への配慮: 判定はこの端末の中だけ。流れは止めず、静かに相談先を添える。 */
+let crisisShown=false;
+function checkCrisis(text){
+  if(crisisShown) return;
+  if(/(死にたい|消えてしまいたい|消えたい|自殺|自分を傷つけ|生きていたくない|いなくなりたい)/.test(text)){
+    crisisShown=true;
+    $("#crisisBox").innerHTML=`<div class="crisis" role="note">
+      <p><b>書いてくれて、ありがとうございます。</b>この道具は話を聞くことができませんが、聞いてくれる場所があります。よりそいホットライン <a href="tel:0120279338">0120-279-338</a> は24時間・無料で、名前を言わなくても大丈夫です。こころの健康相談統一ダイヤルは <a href="tel:0570064556">0570-064-556</a> です。</p>
+      <p style="margin:0">この画面はそのまま続けても、閉じても構いません。書いた内容が外に出ることはありません。</p></div>`;
+  }
+}
+
+/* ---- 読み解き（入力の並びから機械的に読めることだけ） ---- */
+function analyze(pts,age){
+  const max=pts.reduce((a,b)=>b.h>a.h?b:a), min=pts.reduce((a,b)=>b.h<a.h?b:a);
+  let rise=null,fall=null;
+  for(let i=0;i<pts.length-1;i++){
+    const d=pts[i+1].h-pts[i].h, span=Math.max(1,pts[i+1].age-pts[i].age);
+    const seg={from:pts[i],to:pts[i+1],d,span,rate:d/span};
+    if(d>0&&(!rise||d>rise.d)) rise=seg;
+    if(d<0&&(!fall||d<fall.d)) fall=seg;
+  }
+  const range=max.h-min.h;
+  const avg=pts.reduce((s,p)=>s+p.h,0)/pts.length;
+  const turns=pts.filter((p,i)=>i>0&&i<pts.length-1&&((p.h>pts[i-1].h&&p.h>pts[i+1].h)||(p.h<pts[i-1].h&&p.h<pts[i+1].h)));
+  // 谷から0以上へ戻るまでの最長
+  let recovery=null;
+  pts.forEach((p,i)=>{ if(p.h<=-2){ for(let j=i+1;j<pts.length;j++){ if(pts[j].h>=0){
+    const r={from:p,to:pts[j],years:pts[j].age-p.age}; if(!recovery||r.years>recovery.years) recovery=r; break; } } } });
+  const tagCount=list=>{ const m={}; list.forEach(p=>p.tags.forEach(t=>m[t]=(m[t]||0)+1));
+    return Object.entries(m).sort((a,b)=>b[1]-a[1]); };
+  const highTags=tagCount(pts.filter(p=>p.h>=2)).filter(([,n])=>n>=2);
+  const lowTags=tagCount(pts.filter(p=>p.h<=-2)).filter(([,n])=>n>=2);
+  const now=pts[pts.length-1];
+  const firstHalf=pts.filter(p=>p.age<=age/2), secondHalf=pts.filter(p=>p.age>age/2);
+  const mean=l=>l.length?l.reduce((s,p)=>s+p.h,0)/l.length:null;
+  let shape,shapeWhy;
+  if(range<=3){ shape="大きな起伏より、続いてきた線"; shapeWhy="いちばん高い点と低い点の差が小さい線でした。劇的な転機より、日常の積み重ねでできている形です。"; }
+  else if(turns.length>=4){ shape="山と谷を、何度も越えてきた線"; shapeWhy=`方向が変わる点が${turns.length}回あります。安定していた時期より、切り替わりの多さがこの線の特徴です。`; }
+  else if(now.h>=2&&min.age<now.age&&min.h<=-3){ shape="深い谷のあとで、戻ってきた線"; shapeWhy="いちばん低い点が後ろにあって、いまの点はその上にあります。戻り方の途中に何があったかが、この線の読みどころです。"; }
+  else if(mean(secondHalf)!==null&&mean(firstHalf)!==null&&mean(secondHalf)-mean(firstHalf)>=1.5){ shape="後半に向けて、少しずつ上がってきた線"; shapeWhy="前半の平均より、後半の平均がはっきり高い線でした。"; }
+  else if(mean(secondHalf)!==null&&mean(firstHalf)!==null&&mean(firstHalf)-mean(secondHalf)>=1.5){ shape="前半に山があり、いまは下り側にある線"; shapeWhy="後半の平均が前半より低い線でした。下り側にいることは、線の終わりという意味ではありません。いまの点は、まだ途中の点です。"; }
+  else { shape="山と谷が、交互に来た線"; shapeWhy="高い時期と低い時期のどちらか一方に寄らず、両方が同じくらいの重さで並んでいます。"; }
+  return {max,min,rise,fall,range,avg,turns,recovery,highTags,lowTags,now,shape,shapeWhy};
+}
+const ptName=p=>p.label.trim()?`「${esc(p.label.trim())}」`:`${p.age}歳ごろ`;
+const signed=h=>h>0?"＋"+h:String(h);
+
+function renderResult(pts,age,isDemo){
+  show("result");
+  if(pts.length<2){ $("#result").innerHTML=`<section><h2>点が足りませんでした</h2><p>2点以上あると線が描けます。</p><button class="cta" onclick="location.reload()">戻る</button></section>`; return; }
+  const a=analyze(pts,age);
+  const findings=[];
+  findings.push(`<b>いちばん高い点</b>は${a.max.age}歳ごろ（${signed(a.max.h)}）${a.max.label.trim()?`、${ptName(a.max)}`:""}。<b>いちばん低い点</b>は${a.min.age}歳ごろ（${signed(a.min.h)}）${a.min.label.trim()?`、${ptName(a.min)}`:""}でした。`);
+  if(a.rise) findings.push(`<b>いちばん大きく上がった区間</b>は${a.rise.from.age}歳から${a.rise.to.age}歳までの${a.rise.span}年で、${a.rise.d}目盛り分です。`);
+  if(a.highTags.length) findings.push(`高い時期に繰り返しあったのは、<b>${a.highTags.map(([t])=>`「${t}」`).join("と")}</b>です。`);
+  else if(a.lowTags.length) findings.push(`低い時期に繰り返しあったのは、<b>${a.lowTags.map(([t])=>`「${t}」`).join("と")}</b>です。`);
+  else findings.push(`条件のタグに、2回以上繰り返すものはありませんでした。点を足すと、パターンが読みやすくなります。`);
+
+  const tagReading=(list,side)=>{
+    if(!list.length) return `<p>${side}時期に共通する条件は、今回の入力では2回以上並びませんでした。ないことが答えの場合もありますし、点を増やすと見えてくる場合もあります。</p>`;
+    return `<p>${side}時期（${side==="高い"?"＋2以上":"−2以下"}）に、${list.map(([t,n])=>`「${t}」が${n}回`).join("、")}並びました。これは原因の断定ではありません。ただ、あなたの入力の中では、この条件と${side}時期が一緒に現れています。次に環境を選べる場面で、この条件があるかどうかを見る、という使い方ができます。</p>`;
+  };
+
+  $("#result").innerHTML=`
+  <section style="padding-bottom:6px">
+    <p class="eyebrow">${isDemo?"作例（架空の38歳）の結果":"あなたの線"}　・　${pts.length}点</p>
+    <h2 class="serif shape-title">${a.shape}</h2>
+    <p>${a.shapeWhy}</p>
+    <figure class="chart-card" style="margin:18px 0 4px">${chartSVG(pts,age,{numbered:true})}
+      <div class="legend">${pts.map((p,i)=>`<span><b>${i+1}</b>${p.age}歳　${esc(p.label.trim()||"（言葉なし）")}</span>`).join("")}</div>
+    </figure>
+    <ul class="findings">${findings.map(f=>`<li>${f}</li>`).join("")}</ul>
+    <p class="small">下の読み解きも、全部無料です。共有カードと有料ワークブックの案内を挟みますが、結果を隠すことはしていません。</p>
+  </section>
+
+  <div class="share-box no-print">
+    <h3>線の形だけを、共有できます</h3>
+    <p class="small">初期設定では、出来事の言葉も年齢も入りません。曲線の形と一文だけのカードです。つらかった時期の中身が、意図せず外に出ないようにしています。</p>
+    <label class="check"><input type="checkbox" id="shAges"><span>年齢の目盛りを入れる</span></label>
+    <label class="check"><input type="checkbox" id="shTitle" checked><span>線の名前（「${a.shape}」）を入れる</span></label>
+    <canvas id="shareCanvas" width="1080" height="1080"></canvas>
+    <button class="ghost" id="dlBtn">画像を保存する（PNG）</button>
+  </div>
+
+  <div class="offer" id="offerBox">
+    <p class="eyebrow">別の問い ／ 有料</p>
+    <h2 class="serif">ここまでは、何があったか。<br>次は、この先10年をどう置くか。</h2>
+    <p>描いた線を材料に、次の10年の点を先に置くためのワークブックです。結果の続きを売るものではありません。無料の読み解きは、この下に全部あります。</p>
+    <ul>
+      <li>転機の条件分析シート（上がった区間・下がった区間に何が揃っていたか）</li>
+      <li>「谷に入る前の兆し」と、戻るときに効いていた手がかりの一覧化</li>
+      <li>次の10年を3つの時期に分けて置く設計ページと、年1回の見直し欄</li>
+      <li>線を写す表（12点分）と、印刷／PDFで手元に置ける記入欄138</li>
+    </ul>
+    <div class="price-row"><span class="price">¥1,980</span>
+      <span class="price-sub">買い切り・税込み／ダウンロードしてブラウザで開く記入式ワークブック（NEUROBASEのnote）<br>返金はありません。買う前の注意書きを販売ページに全部書いてあります</span></div>
+    <button class="cta" id="offerBtn">ワークブックの中身を見る</button>
+    <p id="offerMsg" class="small" style="color:#b9b29e;margin-top:12px"></p>
+  </div>
+
+  <section style="padding-top:6px">
+    <h2 class="serif">読み解き（無料）</h2>
+    <div class="reading"><p class="kicker">転機</p>
+      <h3>線がいちばん大きく動いたところ</h3>
+      ${a.rise?`<p>上がり幅がいちばん大きかったのは、${a.rise.from.age}歳ごろ${a.rise.from.label.trim()?`の${ptName(a.rise.from)}`:""}から、${a.rise.to.age}歳ごろ${a.rise.to.label.trim()?`の${ptName(a.rise.to)}`:""}までの${a.rise.span}年です（${signed(a.rise.from.h)} → ${signed(a.rise.to.h)}）。${a.rise.rate>=1?"短い期間で大きく動いた区間なので、環境や役割そのものが変わった可能性があります。":"ゆっくり上がった区間なので、ひとつの出来事より、条件が少しずつ揃っていった形に近いかもしれません。"}</p>`:""}
+      ${a.fall?`<p>下がり幅がいちばん大きかったのは、${a.fall.from.age}歳ごろから${a.fall.to.age}歳ごろまでの${a.fall.span}年です（${signed(a.fall.from.h)} → ${signed(a.fall.to.h)}）。${a.fall.rate<=-1?"急に落ちた形です。":"時間をかけて下がった形で、途中で気づきにくい下がり方です。"}ここを細かく思い出す必要はありません。区間として置けているだけで、線としては十分に読めます。</p>`:""}
+    </div>
+    <div class="reading"><p class="kicker">山と谷</p>
+      <h3>高い時期と、低い時期</h3>
+      <p>点の高さの平均は${a.avg.toFixed(1)}、いちばん高い点と低い点の差は${a.range}目盛りでした。方向が変わる点は${a.turns.length}回あります。${a.recovery?`いちばん長くかかった回復は、${a.recovery.from.age}歳ごろの谷（${signed(a.recovery.from.h)}）から0以上に戻るまでの約${a.recovery.years}年です。その間に何が変わったかは、次の谷が来たときに使える手がかりになります。`:"谷から0以上へ戻る区間は、今回の点の並びでは読み取れませんでした。"}</p>
+      <p>いまの点（${a.now.age}歳、${signed(a.now.h)}）は、平均より${a.now.h>a.avg+0.4?"上に":a.now.h<a.avg-0.4?"下に":"ほぼ同じ高さに"}あります。これは評価ではありません。線の上での現在地です。</p>
+    </div>
+    <div class="reading"><p class="kicker">繰り返すパターン</p>
+      <h3>条件の並び方</h3>
+      ${tagReading(a.highTags,"高い")}
+      ${tagReading(a.lowTags,"低い")}
+      <p class="small">ここで読んでいるのは、あなたが付けたタグの重なりだけです。性格や適性の判定ではありません。</p>
+    </div>
+    <div class="reading"><p class="kicker">年表</p>
+      <h3>置いた点を、そのまま</h3>
+      <table><thead><tr><th>年齢</th><th>高さ</th><th>出来事</th><th>あったもの</th></tr></thead>
+      <tbody>${pts.map(p=>`<tr><td class="num">${p.age}歳</td><td class="num">${signed(p.h)}</td><td>${esc(p.label.trim()||"—")}</td><td class="small">${p.tags.map(esc).join("／")||"—"}</td></tr>`).join("")}</tbody></table>
+    </div>
+    <div class="no-print" style="padding:22px 0">
+      <button class="ghost" id="printBtn">印刷する／PDFに保存する（無料）</button>
+      ${isDemo?`<button class="cta" id="ownBtn" style="margin-top:12px">自分の線を描く（無料）</button>`
+              :`<button class="ghost" id="editBtn">点を直す・足す</button>
+                <button class="textbtn" id="eraseBtn">この端末に残した描きかけを消す</button>`}
+      <p class="small">1年後に同じ線を描くと、過去の点の高さ自体が変わることがあります。それは間違いではなく、見る場所が変わったということです。年末や誕生日など、見返す日を1つ決めておくと、この道具は年表として育ちます。</p>
+    </div>
+  </section>`;
+
+  // 共有カード
+  const draw=()=>drawShare(pts,age,a,$("#shAges").checked,$("#shTitle").checked);
+  draw();
+  $("#shAges").onchange=draw; $("#shTitle").onchange=draw;
+  $("#dlBtn").onclick=()=>{
+    track("share_download");
+    const aEl=document.createElement("a");
+    aEl.download="life-chart.png"; aEl.href=$("#shareCanvas").toDataURL("image/png"); aEl.click();
+  };
+  // オファー表示は1回だけ件数計測
+  let seen=false;
+  new IntersectionObserver((es,o)=>{ es.forEach(e=>{ if(e.isIntersecting&&!seen){seen=true;track("offer_view");o.disconnect();} }); },{threshold:.35}).observe($("#offerBox"));
+  $("#offerBtn").onclick=()=>{
+    track("offer_click");
+    if(NOTE_ARTICLE_URL){ window.open(NOTE_ARTICLE_URL,"_blank","noopener"); return; }
+    $("#offerMsg").textContent="販売ページはまだ公開前です。公開時は、ここからNEUROBASEのnoteの販売ページへ直接つながります。無料の読み解きはこの下に全部あります。";
+  };
+  $("#printBtn").onclick=()=>window.print();
+  const own=$("#ownBtn"); if(own) own.onclick=startFresh;
+  const ed=$("#editBtn"); if(ed) ed.onclick=()=>{ show("builder"); state.idx=0; renderStep(); };
+  const er=$("#eraseBtn"); if(er) er.onclick=()=>{ localStorage.removeItem(LS); er.textContent="消しました。この画面を閉じると、内容はどこにも残りません。"; };
+}
+
+function drawShare(pts,age,a,withAges,withTitle){
+  const c=$("#shareCanvas"), g=c.getContext("2d");
+  g.fillStyle="#f7f2e7"; g.fillRect(0,0,1080,1080);
+  g.strokeStyle="#ddd3bd"; g.lineWidth=2; g.strokeRect(48,48,984,984);
+  g.fillStyle="#96401f"; g.font="700 30px sans-serif"; g.textAlign="left";
+  g.fillText("人 生 チ ャ ー ト",96,140);
+  const L=110,R=970,T=300,B=800;
+  const x=v=>L+(R-L)*(age?v/age:0), y=h=>T+(B-T)*(1-(h+5)/10);
+  g.strokeStyle="#e3d9c2"; g.lineWidth=2;
+  [5,-5].forEach(h=>{ g.beginPath(); g.setLineDash([6,10]); g.moveTo(L,y(h)); g.lineTo(R,y(h)); g.stroke(); });
+  g.setLineDash([]); g.strokeStyle="#a99a76"; g.lineWidth=3;
+  g.beginPath(); g.moveTo(L,y(0)); g.lineTo(R,y(0)); g.stroke();
+  // 曲線（SVGと同じ平滑化）
+  g.strokeStyle="#b34a24"; g.lineWidth=9; g.lineCap="round"; g.beginPath();
+  g.moveTo(x(pts[0].age),y(pts[0].h));
+  for(let i=0;i<pts.length-1;i++){
+    const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
+    const lo=Math.min(y(p1.h),y(p2.h)),hi=Math.max(y(p1.h),y(p2.h)),cl=v=>Math.max(lo,Math.min(hi,v));
+    g.bezierCurveTo(x(p1.age)+(x(p2.age)-x(p0.age))/6,cl(y(p1.h)+(y(p2.h)-y(p0.h))/6),
+                    x(p2.age)-(x(p3.age)-x(p1.age))/6,cl(y(p2.h)-(y(p3.h)-y(p1.h))/6),
+                    x(p2.age),y(p2.h));
+  }
+  g.stroke();
+  pts.forEach(p=>{ g.beginPath(); g.fillStyle="#fffdf7"; g.strokeStyle="#205c55"; g.lineWidth=5;
+    g.arc(x(p.age),y(p.h),13,0,7); g.fill(); g.stroke(); });
+  if(withAges){ g.fillStyle="#7a7f72"; g.font="28px sans-serif"; g.textAlign="center";
+    for(let v=0;v<=age;v+=10) g.fillText(v+"歳",x(v),B+56); }
+  g.textAlign="left"; g.fillStyle="#21251f";
+  if(withTitle){ g.font="600 46px 'Hiragino Mincho ProN','Yu Mincho',serif";
+    wrapText(g,a.shape,96,900,880,62); }
+  g.fillStyle="#7a7f72"; g.font="26px sans-serif";
+  g.fillText("正解も点数もない、人生の振り返り",96,1000);
+}
+function wrapText(g,text,x,y,maxW,lh){
+  let line="",yy=y;
+  for(const ch of text){ if(g.measureText(line+ch).width>maxW){ g.fillText(line,x,yy); line=ch; yy+=lh; } else line+=ch; }
+  g.fillText(line,x,yy);
+}
+
+/* 検証・スクリーンショット用の入口（作例のみ。実データは扱わない） */
+if(location.hash==="#demo-result"){ renderResult(DEMO.pts,DEMO.age,true); }
+if(location.hash==="#demo-input"){
+  state={age:38,eras:erasFor(38),idx:2};
+  state.eras[2].points=[{age:27,h:-4,label:"残業続きで体を壊しかけた",tags:["自分で決められなかった","一人で抱えていた"],touched:true}];
+  show("builder"); renderStep();
+}
+</script>
+</body>
+</html>
