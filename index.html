@@ -139,7 +139,7 @@ canvas#shareCanvas{width:100%;max-width:340px;height:auto;display:block;margin:1
     <div class="facts">
       <div><b>5〜8分</b><span>年代ごとに1〜3点</span></div>
       <div><b>結果は全部無料</b><span>読み解きまで含む</span></div>
-      <div><b>送信なし</b><span>内容は外に出ません</span></div>
+      <div><b>回答は送信なし</b><span>内容は外に出ません</span></div>
     </div>
     <button class="cta" id="startBtn">自分の線を描く（無料）</button>
     <button class="ghost" id="demoBtn">まず架空の作例で、結果を見る</button>
@@ -186,20 +186,44 @@ canvas#shareCanvas{width:100%;max-width:340px;height:auto;display:block;margin:1
 
 <footer><div class="wrap">
   <p>NEUROBASE（<a href="https://note.com/projectbase" rel="noopener">note.com/projectbase</a>）の自己理解ツールです。発達特性を含む生きづらさを、本人の責任や努力不足ではなく構造として読み解く探究サイトは<a href="https://neurobase-lab.github.io/neurobase/" rel="noopener">こちら</a>です。</p>
-  <p>人生チャートは振り返りの道具で、医療や心理判定の代わりにはなりません。書いた内容はこの端末の中だけで処理され、サーバーへ送信されません（計測は到達・開始・完了などの件数だけで、回答やスコアを含む経路自体がありません）。</p>
+  <p>人生チャートは振り返りの道具で、医療や心理判定の代わりにはなりません。書いた内容はこの端末の中だけで処理され、サーバーへ送信されません（計測は訪問・開始・完了・商品リンクのクリックという件数だけで、回答や年齢、スコアを含む経路自体がありません。位置情報の付加を止め、計測データにIPアドレスも残さない設定にしています）。</p>
   <p>いまつらい気持ちが強いときは、ひとりで抱えなくて大丈夫です。よりそいホットライン <a href="tel:0120279338">0120-279-338</a>（24時間・無料）、こころの健康相談統一ダイヤル <a href="tel:0570064556">0570-064-556</a>。厚生労働省の相談窓口一覧は<a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/seikatsuhogo/jisatsu/soudan_tel.html" rel="noopener">こちら</a>です。</p>
 </div></footer>
 
 <script>
 "use strict";
-/* ---- 計測プレースホルダ ----
-   受け付けるのは下の固定イベント名だけで、引数は1つ。回答・スコア・自由記述を
-   渡す経路が構造的に存在しない。接続時はここに件数送信だけを足す。 */
+/* ---- 計測（集計イベント4点のみ） ----
+   NEUROBASEざわつき／トリセツ（2026-12-19接続）と同じ形。受け付けるのは下の固定
+   イベント名だけで、引数は1つ。回答・年齢・スコア・自由記述を渡す経路が構造的に
+   存在しない。送るのはイベント名と、lane / diagnosis_id / ページのパス /
+   セッション限りのランダムID / 記号を除いたutm_* / qa_test印だけ。
+   $geoip_disable で位置情報の付加を止め、$ip は明示的に空値へ上書きする。
+   ?qa_test=1 または ?internal=1 のアクセスには qa_test=true が付き、集計で除外できる。
+   offer_view と share_download は端末内の件数だけで、外部へは送らない。 */
 const ALLOWED_EVENTS=["visit","start","complete","offer_view","offer_click","share_download"];
+const M_CFG={lane:"neurobase",diagnosis_id:"life-chart",
+  key:"phc_oTYapRSNXDtn8aY7wMNHfCDexRTkfb2H44MDVXwoUMSN",host:"https://us.i.posthog.com"};
+const M_MAP={visit:"diagnosis_visit",start:"diagnosis_start",complete:"diagnosis_complete",offer_click:"product_click"};
+window.__mEvents=[];
 function track(name){
   if(!ALLOWED_EVENTS.includes(name)) return;
   window.__counts=window.__counts||{}; window.__counts[name]=(window.__counts[name]||0)+1;
-  /* TODO(接続時): 件数イベント名だけを送信する。プロパティは付けない。 */
+  const ev=M_MAP[name]; if(!ev) return;
+  const clean=v=>typeof v==="string"?v.replace(/[^A-Za-z0-9_-]/g,"").slice(0,60):"";
+  let sid="no-session";
+  try{ const k="m_session_id"; sid=sessionStorage.getItem(k)||"";
+    if(!sid){ sid=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"s"+Date.now()+Math.random().toString(36).slice(2);
+      sessionStorage.setItem(k,sid); } }catch(e){}
+  const p={distinct_id:sid,lane:M_CFG.lane,diagnosis_id:M_CFG.diagnosis_id,path:location.pathname,
+           "$process_person_profile":false,"$geoip_disable":true,"$ip":"0.0.0.0"};
+  if(ev==="product_click") p.product_id="life-chart-workbook-1980";
+  try{ const q=new URLSearchParams(location.search);
+    ["utm_source","utm_medium","utm_campaign","utm_content"].forEach(k=>{ const v=clean(q.get(k)||""); if(v)p[k]=v; });
+    if(["true","1"].includes(q.get("qa_test"))||["true","1"].includes(q.get("internal"))) p.qa_test=true; }catch(e){}
+  window.__mEvents.push({event:ev,properties:p});
+  try{ fetch(M_CFG.host+"/capture/",{method:"POST",keepalive:true,
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({api_key:M_CFG.key,event:ev,properties:p,timestamp:new Date().toISOString()})}).catch(()=>{}); }catch(e){}
 }
 track("visit");
 
